@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Produce every number the README quotes, and write them to metrics.json.
+"""Produce every number the documents quote, and write them to metrics.json.
 
-Nothing goes in the README that this script did not print: a count of tests or a percentage
-of coverage is easy to state from memory and wrong within a week. ``tests/test_docs.py``
-reads the README against the cheap figures here, so one that has drifted fails the suite.
+Nothing goes in the numbers table of docs/testing.md that this script did not print: a count
+of tests or a percentage of coverage is easy to state from memory and wrong within a week.
+``tests/test_docs.py`` reads that table against the cheap figures here, so one that has
+drifted fails the suite.
 
 The figures, and how each is made:
 

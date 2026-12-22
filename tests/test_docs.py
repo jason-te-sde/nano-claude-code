@@ -113,6 +113,7 @@ SRC = ROOT / "src" / "nanoclaude"
 DOCS = ROOT / "docs"
 DESIGN = DOCS / "design"
 README = ROOT / "README.md"
+GUIDE = DOCS / "guide.md"
 SECURITY = ROOT / "SECURITY.md"
 CONTRIBUTING = ROOT / "CONTRIBUTING.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
@@ -123,7 +124,16 @@ TESTING = DOCS / "testing.md"
 #: The documents about the program as it is, as opposed to the design notes, which argue for
 #: decisions and may name things that are not built. Checks that a document names only what
 #: exists run over these.
-DOCUMENTS = (README, CONFIGURATION, ARCHITECTURE, TESTING, SECURITY, CONTRIBUTING, CHANGELOG)
+DOCUMENTS = (
+    README,
+    GUIDE,
+    CONFIGURATION,
+    ARCHITECTURE,
+    TESTING,
+    SECURITY,
+    CONTRIBUTING,
+    CHANGELOG,
+)
 
 #: The design notes that exist. The ones the shell and the syntax-tree classifier need are
 #: written with them, so they are not in this list yet: 0008, 0009 and 0011 are left for
@@ -640,22 +650,22 @@ def test_only_the_main_explore_and_compact_roles_are_sent_requests():
         used |= set(re.findall(r'\brole="(\w+)"', text))
         used |= set(re.findall(r'\brole: str = "(\w+)"', text))
     assert used == {"main", "explore", "compact"}, (
-        f"requests are sent to the roles {sorted(used)}; README.md, docs/configuration.md and "
+        f"requests are sent to the roles {sorted(used)}; docs/guide.md, docs/configuration.md and "
         "docs/design/0005-role-model-routing.md say that only main, explore and compact are"
     )
 
 
 def test_the_documents_say_that_three_roles_are_sent_requests_and_which_they_are():
-    for document in (README, CONFIGURATION):
+    for document in (GUIDE, CONFIGURATION):
         text = " ".join(_text(document).split())
         assert "three roles" in text, f"{document.name} does not say how many roles are used"
         assert "two roles are" not in text, f"{document.name} still says two roles are used"
         assert "`plan`, `verify` and `title` are accepted and checked" in text, document.name
         for role in ("main", "explore", "compact"):
             assert f"`{role}`" in text, f"{document.name} does not name the {role} role"
-    readme = " ".join(_text(README).split())
-    assert "**Today three roles are used.**" in readme
-    assert "answers the `explore` sub-agent, which the `Task` tool starts" in readme
+    guide = " ".join(_text(GUIDE).split())
+    assert "**Today three roles are used.**" in guide
+    assert "answers the `explore` sub-agent, which the `Task` tool starts" in guide
     note = " ".join(_text(DESIGN / "0005-role-model-routing.md").split())
     assert "Three roles are consulted." in note and "answers the sub-agent" in note
 
@@ -761,20 +771,33 @@ def test_every_test_a_document_names_exists():
 # --------------------------------------------------------------------------
 
 README_SECTIONS = [
+    "Features",
     "Install",
+    "Permission modes",
+    "Documentation",
+    "Limitations",
+    "License",
+]
+
+#: The sections that moved from the README to the guide, in the order they had there.
+GUIDE_SECTIONS = [
     "Why this and not Claude Code",
     "Roles",
     "MCP servers",
     "Safety",
     "Configuration",
     "What v0.1 does not do",
-    "Numbers",
 ]
 
 
 def test_the_readme_has_the_sections_it_is_meant_to_have_and_no_others():
     headings = re.findall(r"^## (.+?)\s*$", _text(README), re.MULTILINE)
     assert headings == README_SECTIONS
+
+
+def test_the_guide_has_the_sections_it_is_meant_to_have_and_no_others():
+    headings = re.findall(r"^## (.+?)\s*$", _text(GUIDE), re.MULTILINE)
+    assert headings == GUIDE_SECTIONS
 
 
 def test_the_readme_opens_with_the_one_line_that_says_what_this_is():
@@ -790,10 +813,10 @@ def test_every_tool_in_the_readme_exists_and_every_tool_is_in_the_readme():
     readme = _text(README)
     for name in registry:
         assert name in readme, f"{name} is not mentioned in the README"
-    rows = _table_rows(_section(readme, "Safety"))
+    rows = _table_rows(_section(_text(GUIDE), "Safety"))
     listed = {row[0].strip("`") for row in rows if re.fullmatch(r"`[A-Z][A-Za-z]+`", row[0])}
     assert listed == registry, (
-        f"the README's tool table has {sorted(listed)}; the registry has {sorted(registry)}"
+        f"the guide's tool table has {sorted(listed)}; the registry has {sorted(registry)}"
     )
 
 
@@ -813,9 +836,10 @@ def test_every_slash_command_in_the_readme_exists():
 
 def test_the_readme_quotes_no_unmeasured_benchmark():
     """Numbers appear here only when scripts/measure.py produced them."""
-    readme = _text(README).lower()
-    for claim in ("faster than", "% success", "outperforms", "success rate", "benchmark"):
-        assert claim not in readme, f"the README says {claim!r}"
+    for document in (README, GUIDE):
+        text = _text(document).lower()
+        for claim in ("faster than", "% success", "outperforms", "success rate", "benchmark"):
+            assert claim not in text, f"{document.name} says {claim!r}"
 
 
 def test_the_readme_says_init_writes_the_configuration_and_then_checks_the_key():
@@ -824,21 +848,21 @@ def test_the_readme_says_init_writes_the_configuration_and_then_checks_the_key()
     assert "writes the file first and checks the key afterwards" in readme
 
 
-def test_the_readme_says_why_a_project_cannot_grant_itself_permissions():
+def test_the_guide_says_why_a_project_cannot_grant_itself_permissions():
     sentence = (
         "a cloned repository must not be able to grant itself permissions or redirect your API key"
     )
-    assert sentence.lower() in _text(README).lower()
+    assert sentence.lower() in _text(GUIDE).lower()
     assert sentence.lower() in _text(CONFIGURATION).lower()
 
 
-def test_the_readme_repeats_the_list_in_the_scope_note_word_for_word():
+def test_the_guide_repeats_the_list_in_the_scope_note_word_for_word():
     note = _text(DESIGN / "0001-scope.md").split("## Why")[0]
     in_note = [line for line in note.splitlines() if line.startswith("- ")]
-    section = _section(_text(README), "What v0.1 does not do")
-    in_readme = [line for line in section.splitlines() if line.startswith("- ")]
+    section = _section(_text(GUIDE), "What v0.1 does not do")
+    in_guide = [line for line in section.splitlines() if line.startswith("- ")]
     assert len(in_note) >= 20, "the scope note lists too few items to be the whole list"
-    assert in_readme == in_note
+    assert in_guide == in_note
 
 
 def test_the_security_document_lists_an_untrusted_project_configuration_and_what_it_may_set():
@@ -997,7 +1021,7 @@ def test_the_documents_name_the_protected_directories_and_the_rule_that_refuses_
     )
     for document in (ARCHITECTURE, CONFIGURATION):
         assert "`sandbox.protected-path`" in _text(document), document.name
-    for document in (ARCHITECTURE, CONFIGURATION, SECURITY, README):
+    for document in (ARCHITECTURE, CONFIGURATION, SECURITY, GUIDE):
         for name in PROTECTED_DIRECTORIES:
             assert f"`{name}`" in _text(document), f"{document.name} does not name {name}"
 
@@ -1056,7 +1080,7 @@ def test_the_audit_record_is_as_the_documents_describe_it(tmp_path):
 
 def test_git_is_run_only_as_rev_parse_and_the_documents_say_so():
     assert ALLOWED_SUBCOMMAND == "rev-parse"
-    for document in (ARCHITECTURE, SECURITY, README):
+    for document in (ARCHITECTURE, SECURITY, GUIDE):
         assert "git rev-parse" in _text(document), f"{document.name} does not say that"
 
 
@@ -1610,8 +1634,8 @@ def test_the_attribution_note_and_the_guide_state_the_rule_and_not_how_commits_a
     assert mentions >= 2, f"only {mentions} sentences mention one, so the check read too little"
 
 
-def test_the_readme_says_what_containment_and_redaction_add():
-    text = _text(README)
+def test_the_guide_says_what_containment_and_redaction_add():
+    text = _text(GUIDE)
     for phrase in (
         "`.git` or a `.nanoclaude` directory",
         "private-key block",
@@ -1620,20 +1644,20 @@ def test_the_readme_says_what_containment_and_redaction_add():
         "names the rule that asked",
         "`--root`",
     ):
-        assert phrase in text, f"the README does not say {phrase!r}"
+        assert phrase in text, f"the guide does not say {phrase!r}"
 
 
-def test_the_readme_says_that_one_flag_lifts_the_credentials_rule_and_the_redaction(tmp_path):
-    text = _text(README)
+def test_the_guide_says_that_one_flag_lifts_the_credentials_rule_and_the_redaction(tmp_path):
+    text = _text(GUIDE)
     paragraph = next(part for part in text.split("\n\n") if "gets past them" in part)
     said = " ".join(paragraph.split())
     assert "`--allow-secrets`" in said, (
-        "the README says that nothing gets past the checks that come first, and one flag does"
+        "the guide says that nothing gets past the checks that come first, and one flag does"
     )
     assert "turns the credentials rule and the redaction off together" in said
     row = next(line for line in text.splitlines() if line.startswith("| Credentials:"))
     assert "`--allow-secrets`" in row
-    # The flag is what the README says: one switch, and both defences go.
+    # The flag is what the guide says: one switch, and both defences go.
     digest = base64.b64encode(hashlib.sha256(b"a third sample").digest()).decode()
     token = digest.replace("+", "x").replace("/", "y")[:22]
     sandbox = Sandbox((str(tmp_path),))
@@ -1675,7 +1699,7 @@ def test_the_documents_say_how_many_of_the_classifiers_blind_spots_have_a_test()
     classifier_tests = _text(ROOT / "tests" / "permissions" / "danger" / "test_regex.py")
     loop = re.search(r"for obfuscated in \[(.*?)\]:", classifier_tests, re.DOTALL)
     assert loop is not None, (
-        "the classifier's blind-spot test no longer loops over samples; correct README.md, "
+        "the classifier's blind-spot test no longer loops over samples; correct docs/guide.md, "
         "SECURITY.md, docs/architecture.md and docs/testing.md, which count them"
     )
     samples = [ast.literal_eval(literal) for literal in re.findall(r'"[^"\n]*"', loop.group(1))]
@@ -1687,9 +1711,9 @@ def test_the_documents_say_how_many_of_the_classifiers_blind_spots_have_a_test()
     shown = len(samples) + 1
     assert (len(KNOWN_BLIND_SPOTS), shown) == (8, 4), (
         f"{len(KNOWN_BLIND_SPOTS)} blind spots are listed and {shown} are shown getting through "
-        "by a test; correct README.md, SECURITY.md, docs/architecture.md and docs/testing.md"
+        "by a test; correct docs/guide.md, SECURITY.md, docs/architecture.md and docs/testing.md"
     )
-    for document in (README, SECURITY, ARCHITECTURE, TESTING):
+    for document in (GUIDE, SECURITY, ARCHITECTURE, TESTING):
         said = " ".join(_text(document).lower().split())
         assert "eight known blind spots" in said and "shows four" in said, document.name
 
@@ -1779,13 +1803,13 @@ def test_the_layers_table_names_every_directory_and_file_of_the_suite():
     assert missing == [], f"the layers table in docs/testing.md does not name {missing}"
 
 
-def test_the_readme_says_why_the_design_notes_skip_numbers():
+def test_the_guide_says_why_the_design_notes_skip_numbers():
     present = {int(note.name[:4]) for note in DESIGN.glob("*.md")}
     skipped = [number for number in range(1, max(present)) if number not in present]
-    assert skipped, "no number is skipped, so the README's sentence about the gaps is stale"
-    text = _text(README)
+    assert skipped, "no number is skipped, so the guide's sentence about the gaps is stale"
+    text = _text(GUIDE)
     for number in skipped:
-        assert f"{number:04d}" in text, f"the README does not say why note {number:04d} is missing"
+        assert f"{number:04d}" in text, f"the guide does not say why note {number:04d} is missing"
 
 
 # --------------------------------------------------------------------------
@@ -1815,7 +1839,7 @@ def test_the_mcp_keys_in_the_reference_are_the_ones_the_loader_takes_with_their_
 
 def test_the_documents_name_the_variables_a_server_is_given_and_they_are_the_allowlist():
     names = ", ".join(f"`{n}`" for n in ENV_ALLOWLIST[:-1]) + f" and `{ENV_ALLOWLIST[-1]}`"
-    for document in (README, CONFIGURATION, SECURITY):
+    for document in (GUIDE, CONFIGURATION, SECURITY):
         assert names in _said(document), f"{document.name} does not list {names}"
 
 
@@ -1828,7 +1852,7 @@ def test_the_documents_give_the_budget_and_the_limits_that_the_mcp_code_has():
     assert f"Starts get the first {first}." in architecture
     assert f"the last {reserve} seconds are for that" in architecture
     assert f"{START_BUDGET_SECONDS:g}-second budget" in _said(TESTING)
-    assert START_BUDGET_SECONDS == 15.0 and "at most fifteen seconds" in _said(README)
+    assert START_BUDGET_SECONDS == 15.0 and "at most fifteen seconds" in _said(GUIDE)
     assert STDIN_GRACE_SECONDS == TERM_GRACE_SECONDS == 2.0
     assert "stdin closed, two seconds, SIGTERM, two seconds, SIGKILL" in configuration
     assert STDERR_LOG_CAP == 1024 * 1024 and "newest megabyte" in configuration
@@ -1838,7 +1862,7 @@ def test_the_documents_give_the_budget_and_the_limits_that_the_mcp_code_has():
         assert f"{MAX_SCHEMA_BYTES // 1024} KiB" in text, document.name
         assert f"{MAX_SCHEMA_DEPTH} levels" in text, document.name
         assert f"{MAX_REGISTRY_NAME_CHARS} characters" in text, document.name
-    assert f"{MAX_DESCRIPTION_BYTES:,} bytes" in _said(README)
+    assert f"{MAX_DESCRIPTION_BYTES:,} bytes" in _said(GUIDE)
     for document in (SECURITY, CONFIGURATION, DESIGN / "0018-mcp-client.md"):
         said = _said(document)
         cuts = f"each key is cut at {MAX_ARGUMENT_KEY_CHARS} characters and each value at "
@@ -1859,7 +1883,7 @@ def test_the_documents_say_where_mcp_keeps_its_pins_and_logs():
     logs = f"~/{CONFIG_DIRNAME}/{LOG_DIRNAME}/mcp-<name>.log"
     assert pins in _said(CONFIGURATION) and logs in _said(CONFIGURATION)
     assert pins in _said(SECURITY) and logs in _said(SECURITY)
-    assert pins in _said(README)
+    assert pins in _said(GUIDE)
 
 
 def test_the_warning_the_reference_shows_for_a_server_that_failed_is_the_one_ncc_prints():
@@ -1896,7 +1920,7 @@ def test_bypass_allows_an_mcp_tool_except_one_whose_definition_changed_and_the_d
     asked = evaluate(replace(plain, definition_changed=True), policy)
     assert (asked.decision, asked.rule) == (Decision.ASK, "mcp.changed")
     assert "**`bypass` allows an MCP tool, except one whose definition changed**" in _said(SECURITY)
-    assert "`bypass` does" in _said(README)
+    assert "`bypass` does" in _said(GUIDE)
 
 
 async def test_an_mcp_call_carries_no_path_so_the_sandbox_has_nothing_to_judge_and_security_says_so(
@@ -1935,14 +1959,14 @@ def test_the_documents_say_exactly_when_a_changed_tool_asks_and_what_refuses_it_
         "A `deny` rule still wins.",
         "in every mode and whatever your `allow` rules and grants say",
     )
-    for document in (README, SECURITY, CONFIGURATION, ARCHITECTURE, CHANGELOG):
+    for document in (README, GUIDE, SECURITY, CONFIGURATION, ARCHITECTURE, CHANGELOG):
         said = _said(document)
         for phrase in stale:
             assert phrase not in said, f"{document.name} still says {phrase!r}"
     note = _said(DESIGN / "0018-mcp-client.md")
     for phrase in stale:
         assert phrase not in note, f"0018 still says {phrase!r}"
-    for document in (README, SECURITY, CONFIGURATION, ARCHITECTURE, DESIGN / "0018-mcp-client.md"):
+    for document in (GUIDE, SECURITY, CONFIGURATION, ARCHITECTURE, DESIGN / "0018-mcp-client.md"):
         assert "`plan` mode" in _said(document), f"{document.name} does not say about plan mode"
     # What the policy does, which is what they now say.
     changed = PermissionRequest(
@@ -2031,7 +2055,7 @@ def test_the_commands_module_no_longer_says_that_mcp_is_absent():
 
 
 def _numbers_table() -> dict[str, str]:
-    rows = _table_rows(_section(_text(README), "Numbers"))
+    rows = _table_rows(_section(_text(TESTING), "Numbers"))
     return {row[1].strip("`"): row[2] for row in rows if re.fullmatch(r"`[a-z_.]+`", row[1])}
 
 
@@ -2039,7 +2063,7 @@ def _plain_number(text: str) -> float:
     return float(text.replace(",", "").rstrip("%"))
 
 
-def test_the_readmes_numbers_are_the_ones_measure_prints():
+def test_the_numbers_in_the_testing_document_are_the_ones_measure_prints():
     measure = load_script("measure")
     cheap = measure.cheap_metrics()
     live = {
@@ -2051,11 +2075,11 @@ def test_the_readmes_numbers_are_the_ones_measure_prints():
     }
     documented = _numbers_table()
     assert set(documented) == {*live, "coverage_percent", "danger_corpus"}, (
-        f"the README's table has the keys {sorted(documented)}"
+        f"the numbers table in docs/testing.md has the keys {sorted(documented)}"
     )
     for key, value in live.items():
         assert _plain_number(documented[key]) == value, (
-            f"the README says {key} is {documented[key]}; scripts/measure.py finds {value}. "
+            f"docs/testing.md says {key} is {documented[key]}; scripts/measure.py finds {value}. "
             "Run python scripts/measure.py and update the Numbers table."
         )
     corpus = cheap["danger_corpus"]
@@ -2070,17 +2094,20 @@ def test_the_readmes_numbers_are_the_ones_measure_prints():
 
 
 def test_every_figure_has_the_command_that_produced_it():
-    rows = _table_rows(_section(_text(README), "Numbers"))
+    rows = _table_rows(_section(_text(TESTING), "Numbers"))
     figures = [row for row in rows if re.fullmatch(r"`[a-z_.]+`", row[1])]
     assert len(figures) == 7
     for row in figures:
         assert "python scripts/measure.py" in row[3], f"{row[1]} has no command"
 
 
-def test_no_figure_is_quoted_in_the_readme_outside_the_numbers_table():
-    readme = _text(README)
-    prose = readme.replace(_section(readme, "Numbers"), "")
-    quoted = re.findall(
-        r"\d[\d,]*(?:\.\d+)?%?\s+(?:tests|lines|tools|adapters|coverage)\b|coverage of \d", prose
-    )
-    assert quoted == [], f"the README quotes {quoted} outside the table that measure.py feeds"
+def test_no_figure_is_quoted_in_the_readme_or_the_guide_outside_the_numbers_table():
+    for document in (README, GUIDE):
+        quoted = re.findall(
+            r"\d[\d,]*(?:\.\d+)?%?\s+(?:tests|lines|tools|adapters|coverage)\b|coverage of \d",
+            _text(document),
+        )
+        assert quoted == [], (
+            f"{document.name} quotes {quoted}; such figures belong in the numbers table of "
+            "docs/testing.md, which measure.py feeds"
+        )
