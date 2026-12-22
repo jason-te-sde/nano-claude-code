@@ -113,7 +113,10 @@ the `Bash` and `Git` tools, and the syntax-tree danger classifier with its corpu
 - A system prompt that tells the model to run the tests only when one of its tools runs commands.
 - Documentation: a configuration reference, an architecture overview, a testing document with a
   section on what the tests do not cover, and a design note for each decision. `scripts/measure.py` is the
-  one source of the figures the README quotes.
+  one source of the figures the documents quote, kept in the numbers table of `docs/testing.md`.
+- A short README, and a guide (`docs/guide.md`) that holds the comparison with Claude Code, roles,
+  MCP servers, safety, the two configuration files and the full list of what v0.1 does not do. The
+  tests that read those sections now read the guide.
 - A hygiene check, run in CI from the first commit, for Chinese characters and for
   attribution, and a test that fails when a tracked file holds a credential-shaped literal.
 

@@ -2,7 +2,7 @@
 
 Status: accepted. Applies to v0.1.
 
-This is what v0.1 does not do. Each line says why it waits, or why it is not a goal at all. The README repeats this list word for word, and a test keeps the two the same.
+This is what v0.1 does not do. Each line says why it waits, or why it is not a goal at all. The [guide](../guide.md#what-v01-does-not-do) repeats this list word for word, and a test keeps the two the same. The README names the main items and links to the guide.
 
 - **Checkpoints and rewind (v0.2).** Undoing a model's edit means a snapshot before every write, kept where it cannot touch the person's own index, branches or stash. That is a subsystem of its own. Until it exists, an edit is undone with git, and every write is confirmed first.
 - **Hooks (v0.2).** A hook runs the person's command around a tool call. A feature that runs commands needs its trust rules designed with it, so a `hooks` section in a configuration file is refused rather than ignored.
@@ -40,7 +40,7 @@ Two things are decided by absence rather than by a flag. A configuration file th
 
 Someone who wants undo, formatting after every edit or a second model reviewing a change cannot have it from this release. The first is the largest gap: with no checkpoints, the protection against a bad edit is the confirmation prompt and the sandbox, plus whatever the person's own git history holds.
 
-The list is also a promise to keep it current. Each release that builds one of these items has to remove it from here and from the README in the same change, and nothing but review makes that happen.
+The list is also a promise to keep it current. Each release that builds one of these items has to remove it from here and from the guide in the same change, and nothing but review makes that happen.
 
 Dropping the marketplace, the skill system and IDE extensions costs reach. Each is a way people find and extend a tool, and this one will be found by `pip` and by word of mouth.
 

@@ -8,7 +8,7 @@ scripts/preflight.sh
 
 runs everything CI runs, in CI's order: the hygiene check, `ruff check`, `ruff format --check`, `mypy` in strict mode, and the whole suite with coverage. CI runs the suite on Python 3.11 and 3.13, on Ubuntu and on macOS, and a separate job installs the package from a clean checkout, outside the source tree, to see that what was packaged includes what the code reads (the price table).
 
-The figures the README quotes (how many tests there are, how much of the code they cover) come from one script, `python scripts/measure.py`, and a test fails if the README's figures that can be recomputed have drifted from it.
+The figures in [Numbers](#numbers) (how many tests there are, how much of the code they cover) come from one script, `python scripts/measure.py`, and a test fails if the figures that can be recomputed have drifted from it.
 
 ## The layers
 
@@ -63,5 +63,19 @@ That run did not go through a session, the budget, `/mcp` or the confirmation, a
 - **Names of credentials files.** The project map leaves out what the policy would refuse a `Read` of, and `tests/context/test_projectmap.py` tests that, with its depth, entry cap and symlink handling. `Glob` asks the policy nothing and lists the names of credentials files and of files a `Read` `deny` rule covers; that is a known gap and not a specified behaviour, and only `tests/test_docs.py` pins it.
 - **Terminals.** Rendering is tested against a pseudo-terminal and against plain consoles, not against the terminal emulators people use. A terminal that handles an escape sequence unlike the ones tested is not covered.
 - **Time and scale.** Long sessions, very large repositories and slow networks are not tested. A few bounds are tested on purpose: the cost of scanning a hostile reply for tool tags, a symlink loop in the project map, and a configuration file of absurd size.
-- **The coverage figure itself.** It is measured by `scripts/measure.py` on one interpreter and one operating system, and the README's figure cannot be recomputed from inside the suite, so nothing checks it. CI computes coverage in each of its four cells and nothing reads or compares what it computes.
+- **The coverage figure itself.** It is measured by `scripts/measure.py` on one interpreter and one operating system, and the figure in [Numbers](#numbers) cannot be recomputed from inside the suite, so nothing checks it. CI computes coverage in each of its four cells and nothing reads or compares what it computes.
 - **Whether the documentation is true.** `tests/test_docs.py` checks that what the documents name exists: tools, commands, keys, defaults, exit codes, rule ids and their order, the credentials list, flag choices, the keys of the JSON object, prices, byte caps, examples that load, and the figures that can be recomputed. It cannot check a sentence. The statements in these documents about behaviour were read from the code, and the design notes name the test that pins a property where there is one.
+
+## Numbers
+
+Each figure is produced by `python scripts/measure.py`, which also writes `metrics.json`, and nothing here is written from memory: a test fails if a figure that can be recomputed has drifted. Coverage needs the whole suite to run, so no test can recompute it; it was measured on Python 3.11 on macOS, and CI measures it for each platform and interpreter and compares nothing.
+
+| Figure | Key | Value | Produced by |
+| --- | --- | --- | --- |
+| Tests collected by pytest | `tests` | 4,956 | `python scripts/measure.py` |
+| Share of `nanoclaude` the tests run | `coverage_percent` | 99.9% | `python scripts/measure.py` |
+| Lines of Python in `src/` | `lines.src` | 17,311 | `python scripts/measure.py` |
+| Lines of Python in `tests/` | `lines.tests` | 48,428 | `python scripts/measure.py` |
+| Tools in the default registry | `tools` | 7 | `python scripts/measure.py` |
+| Adapters the configuration accepts | `adapters` | 3 | `python scripts/measure.py` |
+| Dangerous commands the regex classifier misses | `danger_corpus` | not measured yet | `python scripts/measure.py` |

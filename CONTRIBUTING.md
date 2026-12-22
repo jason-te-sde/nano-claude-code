@@ -69,10 +69,10 @@ Rules that matter in practice:
 The documents make claims, and `tests/test_docs.py` checks the ones a test can: the commands,
 keys, defaults, exit codes, rule ids, flag choices, prices and tools a document names exist and are
 the code's, the credentials list is the policy's, every TOML example is loaded by the real
-configuration loader, every link resolves, and the figures in the README's numbers table are the
-ones `scripts/measure.py` produces.
+configuration loader, every link resolves, and the figures in the numbers table of
+`docs/testing.md` are the ones `scripts/measure.py` produces.
 
-- When a number in the README goes stale the docs test says so. Run `python scripts/measure.py`
+- When a number in that table goes stale the docs test says so. Run `python scripts/measure.py`
   and copy its output into the table. Never write a figure there that the script did not print.
 - A decision that a reader would otherwise have to reconstruct from the code gets a note in
   `docs/design/`, numbered next after the last, with exactly three sections: `## Why`,

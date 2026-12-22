@@ -1,7 +1,7 @@
-"""scripts/measure.py is the only source of the numbers the README quotes.
+"""scripts/measure.py is the only source of the numbers the documents quote.
 
 It is tested like any other code, because a figure that is wrong in one place is wrong in
-the README, where nobody checks it.
+the numbers table of docs/testing.md, where nobody checks it.
 """
 
 import json
